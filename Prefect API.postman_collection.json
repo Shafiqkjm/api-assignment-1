@@ -1,59 +1,57 @@
 {
   "info": {
-    "_postman_id": "bb71d3d1-0120-4c93-bd1e-56a126487fd5",
     "name": "Prefect API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60774618",
-    "_collection_link": "https://go.postman.co/collection/60774618-bb71d3d1-0120-4c93-bd1e-56a126487fd5?source=collection_link"
+    "description": "Prefect Cloud REST API requests for the telco-churn pipeline. Add a Postman Vault secret named prefect-api-key."
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{vault:prefect-api-key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "flow_id",
+      "value": "eeb733e6-3858-42bf-b13b-29bd34d5d893",
+      "type": "default"
+    },
+    {
+      "key": "deployment_id",
+      "value": "a93842be-be7b-49a4-b39d-8855732a525f",
+      "type": "default"
+    },
+    {
+      "key": "flow_run_id",
+      "value": "06b183f1-7f98-7557-8000-64ce450434c9",
+      "type": "default"
+    }
+  ],
   "item": [
     {
-      "name": "Get Deployment Details",
+      "name": "1. Health check",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "",
-              "pm.test(\"HTTP status is 200\", function () {",
-              "    pm.response.to.have.status(200);",
-              "});",
-              "",
-              "pm.test(\"Response is JSON\", function () {",
-              "    pm.response.to.be.json;",
-              "});",
-              "",
-              "pm.test(\"Correct deployment retrieved\", function () {",
-              "    pm.expect(pm.response.json().name)",
-              "        .to.eql(\"churn-every-2-min\");",
-              "});",
-              "",
-              "pm.test(\"Schedule interval is 120 seconds\", function () {",
-              "    pm.expect(pm.response.json().schedule.interval)",
-              "        .to.eql(120);",
-              "});",
-              ""
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Body is true\", function () { pm.expect(pm.response.text()).to.eql(\"true\"); });"
             ]
           }
         }
       ],
       "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{vault:prefect-api-key}}",
-              "type": "string"
-            }
-          ]
-        },
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://api.prefect.cloud/api/accounts/df5f1dd8-a996-4233-84ab-1cf5613c758f/workspaces/a13c8367-72dd-45b4-854c-62b8a0cae8a5/deployments/0931fa33-c56a-4ade-83b1-9321b90fb7fe",
-          "protocol": "https",
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/health",
           "host": [
             "api",
             "prefect",
@@ -62,16 +60,435 @@
           "path": [
             "api",
             "accounts",
-            "df5f1dd8-a996-4233-84ab-1cf5613c758f",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
             "workspaces",
-            "a13c8367-72dd-45b4-854c-62b8a0cae8a5",
-            "deployments",
-            "0931fa33-c56a-4ade-83b1-9321b90fb7fe"
-          ]
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "health"
+          ],
+          "protocol": "https"
         },
-        "description": "Generated from cURL: curl --request GET 'https://api.prefect.cloud/api/accounts/df5f1dd8-a996-4233-84ab-1cf5613c758f/workspaces/a13c8367-72dd-45b4-854c-62b8a0cae8a5/deployments/0931fa33-c56a-4ade-83b1-9321b90fb7fe'"
-      },
-      "response": []
+        "description": "Workspace API health"
+      }
+    },
+    {
+      "name": "2. List flows",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Flow telco-churn-pipeline exists\", function () { pm.expect(pm.response.json().map(f => f.name)).to.include(\"telco-churn-pipeline\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/flows/filter",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "flows",
+            "filter"
+          ],
+          "protocol": "https"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. Get flow details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Correct flow\", function () { pm.expect(pm.response.json().name).to.eql(\"telco-churn-pipeline\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/flows/{{flow_id}}",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "flows",
+            "{{flow_id}}"
+          ],
+          "protocol": "https"
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "4. List deployments",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Deployment churn-every-2-min exists\", function () { pm.expect(pm.response.json().map(d => d.name)).to.include(\"churn-every-2-min\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/deployments/filter",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "deployments",
+            "filter"
+          ],
+          "protocol": "https"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. Get deployment details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Correct deployment retrieved\", function () { pm.expect(pm.response.json().name).to.eql(\"churn-every-2-min\"); });",
+              "pm.test(\"Schedule interval is 120 seconds\", function () { pm.expect(pm.response.json().schedule.interval).to.eql(120); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/deployments/{{deployment_id}}",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "deployments",
+            "{{deployment_id}}"
+          ],
+          "protocol": "https"
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "6. List completed flow runs",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Runs returned\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/flow_runs/filter",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "flow_runs",
+            "filter"
+          ],
+          "protocol": "https"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 5,\n  \"sort\": \"START_TIME_DESC\",\n  \"flow_runs\": {\n    \"state\": {\n      \"type\": {\n        \"any_\": [\n          \"COMPLETED\"\n        ]\n      }\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "7. Get flow run details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Run is COMPLETED\", function () { pm.expect(pm.response.json().state_type).to.eql(\"COMPLETED\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/flow_runs/{{flow_run_id}}",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "flow_runs",
+            "{{flow_run_id}}"
+          ],
+          "protocol": "https"
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "8. Get flow run logs",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Logs returned\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/logs/filter",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "logs",
+            "filter"
+          ],
+          "protocol": "https"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 10,\n  \"logs\": {\n    \"flow_run_id\": {\n      \"any_\": [\n        \"{{flow_run_id}}\"\n      ]\n    }\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9. List artifacts",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });",
+              "pm.test(\"Artifacts returned\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/artifacts/filter",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "artifacts",
+            "filter"
+          ],
+          "protocol": "https"
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": 5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10. Negative test: unknown flow (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status is 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/bf1550c1-d71a-4e03-8aeb-c12950c2aed7/workspaces/77367146-65d5-4b65-b176-5361e54047e5/flows/00000000-0000-0000-0000-000000000000",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "bf1550c1-d71a-4e03-8aeb-c12950c2aed7",
+            "workspaces",
+            "77367146-65d5-4b65-b176-5361e54047e5",
+            "flows",
+            "00000000-0000-0000-0000-000000000000"
+          ],
+          "protocol": "https"
+        },
+        "description": "Expected error case"
+      }
     }
   ]
 }
