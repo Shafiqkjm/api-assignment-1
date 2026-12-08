@@ -1,0 +1,77 @@
+{
+  "info": {
+    "_postman_id": "bb71d3d1-0120-4c93-bd1e-56a126487fd5",
+    "name": "Prefect API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60774618",
+    "_collection_link": "https://go.postman.co/collection/60774618-bb71d3d1-0120-4c93-bd1e-56a126487fd5?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Get Deployment Details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"HTTP status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is JSON\", function () {",
+              "    pm.response.to.be.json;",
+              "});",
+              "",
+              "pm.test(\"Correct deployment retrieved\", function () {",
+              "    pm.expect(pm.response.json().name)",
+              "        .to.eql(\"churn-every-2-min\");",
+              "});",
+              "",
+              "pm.test(\"Schedule interval is 120 seconds\", function () {",
+              "    pm.expect(pm.response.json().schedule.interval)",
+              "        .to.eql(120);",
+              "});",
+              ""
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{vault:prefect-api-key}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.prefect.cloud/api/accounts/df5f1dd8-a996-4233-84ab-1cf5613c758f/workspaces/a13c8367-72dd-45b4-854c-62b8a0cae8a5/deployments/0931fa33-c56a-4ade-83b1-9321b90fb7fe",
+          "protocol": "https",
+          "host": [
+            "api",
+            "prefect",
+            "cloud"
+          ],
+          "path": [
+            "api",
+            "accounts",
+            "df5f1dd8-a996-4233-84ab-1cf5613c758f",
+            "workspaces",
+            "a13c8367-72dd-45b4-854c-62b8a0cae8a5",
+            "deployments",
+            "0931fa33-c56a-4ade-83b1-9321b90fb7fe"
+          ]
+        },
+        "description": "Generated from cURL: curl --request GET 'https://api.prefect.cloud/api/accounts/df5f1dd8-a996-4233-84ab-1cf5613c758f/workspaces/a13c8367-72dd-45b4-854c-62b8a0cae8a5/deployments/0931fa33-c56a-4ade-83b1-9321b90fb7fe'"
+      },
+      "response": []
+    }
+  ]
+}
